@@ -29,12 +29,21 @@ cosmo = ccl.Cosmology(Omega_c=0.27, Omega_b=0.045, h=h, A_s=2.1e-9, n_s=n_s,tran
 
 path = '../target_selection/photom_redshift_distribution/'
 
+f_good_obs_condition = 0.8
+f_night_hours_per_24_bours = 9.5/24
+f_bright_time = 0.33
+f_grey_time = 0.15
+f_dark_time = 0.52
+t_exp_bright = 100
+t_exp_grey = 600
+t_exp_dark = 1000
+
 config_survey_bright_desilike = {'survey_type': 'Bright_desilike',
                  'N_fibres': 30000,
-                  'S_FoV': 3,
+                  'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 180, 
-                 'observation_fraction': 0.8 * 0.5 * 0.2,
+                 'exposure_time': t_exp_bright, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_bright_time,
                  'tracer_N_zm_file' : [path+f'LS_BG_BRIGHT_WST.npz'],
                  'tracers' : ['BG_bright'],
                  'limiting_mag_band': ['r'],
@@ -42,10 +51,10 @@ config_survey_bright_desilike = {'survey_type': 'Bright_desilike',
 
 config_survey_bright_desilike_bao = {'survey_type': 'Bright_desilike_bao',
                  'N_fibres': 30000,
-                  'S_FoV': 3,
+                  'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 180, 
-                 'observation_fraction': 0.8 * 0.5 * 0.2,
+                 'exposure_time': t_exp_bright, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_bright_time,
                  'tracer_N_zm_file' : [path+f'LS_BG_BRIGHT_WST.npz'],
                  'tracers' : ['BG_bright'],
                  'limiting_mag_band': ['r'],
@@ -53,10 +62,10 @@ config_survey_bright_desilike_bao = {'survey_type': 'Bright_desilike_bao',
 
 config_survey_grey_desilike = {'survey_type': 'Grey_desilike',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.35,
+                 'exposure_time': t_exp_grey, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_grey_time,
                  'tracer_N_zm_file' : [path+f'LS_BG_FAINT_WST.npz', 
                                        path+f'LS_LRG_WST.npz',
                                        path+f'LS_ELG_WST.npz'],
@@ -66,10 +75,10 @@ config_survey_grey_desilike = {'survey_type': 'Grey_desilike',
 
 config_survey_grey_desilike_bao = {'survey_type': 'Grey_desilike_bao',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.35,
+                 'exposure_time': t_exp_grey, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_grey_time,
                  'tracer_N_zm_file' : [path+f'LS_BG_FAINT_WST.npz', 
                                        path+f'LS_LRG_WST.npz',
                                        path+f'LS_ELG_WST.npz'],
@@ -79,14 +88,14 @@ config_survey_grey_desilike_bao = {'survey_type': 'Grey_desilike_bao',
 
 config_survey_grey_magmax = {'survey_type': 'Grey_MagMax',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.35,
+                 'exposure_time': t_exp_grey, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_grey_time,
                  'tracer_N_zm_file' : [path+f'COSMOS_H_MagLim_WST.npz',
-                                      path+f'COSMOS_H_MagLim_WST.npz',
-                                      path+f'COSMOS_H_MagLim_WST.npz',
-                                      path+f'COSMOS_H_MagLim_WST.npz'],
+                                       path+f'COSMOS_H_MagLim_WST.npz',
+                                       path+f'COSMOS_H_MagLim_WST.npz',
+                                       path+f'COSMOS_H_MagLim_WST.npz'],
                  'tracers' : ['MagMax',
                               'MagMax_lowz', 'MagMax_midz', 'MagMax_highz'],
                  'limiting_mag_band': [ 'H','H', 'H', 'H'],
@@ -95,10 +104,10 @@ config_survey_grey_magmax = {'survey_type': 'Grey_MagMax',
 
 config_survey_dark_qso_only = {'survey_type': 'Dark_qso_only',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.45,
+                 'exposure_time': t_exp_dark, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_dark_time,
                  'tracer_N_zm_file' : [None],
                  'tracers' : ['QSO_qlf'],
                  'limiting_mag_band': ['r'],
@@ -106,10 +115,10 @@ config_survey_dark_qso_only = {'survey_type': 'Dark_qso_only',
 
 config_survey_dark_qso_only_bao = {'survey_type': 'Dark_qso_only_bao',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.45,
+                 'exposure_time': t_exp_dark, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_dark_time,
                  'tracer_N_zm_file' : [None],
                  'tracers' : ['QSO_qlf'],
                  'limiting_mag_band': ['r'],
@@ -117,10 +126,10 @@ config_survey_dark_qso_only_bao = {'survey_type': 'Dark_qso_only_bao',
 
 config_survey_dark_lbg_only = {'survey_type': 'Dark_lbg_only',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.45,
+                 'exposure_time': t_exp_dark, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_dark_time,
                  'tracer_N_zm_file' : [path+f'COSMOS_LBG_udropout_highz.npz',
                                        path+f'COSMOS_LBG_gdropout.npz', 
                                        path+f'COSMOS_LBG_rdropout.npz'],
@@ -131,10 +140,10 @@ config_survey_dark_lbg_only = {'survey_type': 'Dark_lbg_only',
 
 config_survey_dark_lbg_only_bao = {'survey_type': 'Dark_lbg_only_bao',
                  'N_fibres': 30000,
-                      'S_FoV': 3,
+                      'S_FoV': 2.5,
                  'S_survey': 18000,
-                 'exposure_time': 1000, 
-                 'observation_fraction': 0.8 * 0.5 * 0.45,
+                 'exposure_time': t_exp_dark, 
+                 'observation_fraction': f_good_obs_condition * f_night_hours_per_24_bours * f_dark_time,
                  'tracer_N_zm_file' : [path+f'COSMOS_LBG_udropout_highz.npz',
                                        path+f'COSMOS_LBG_gdropout.npz', 
                                        path+f'COSMOS_LBG_rdropout.npz'],
@@ -142,16 +151,15 @@ config_survey_dark_lbg_only_bao = {'survey_type': 'Dark_lbg_only_bao',
                  'limiting_mag_band': ['r', 'i', 'z'],
                     'color' : ['m','g','r']}
 
-mag_max_eval_range = {'Bright_desilike': [[19, 21]],
-                      'Grey_desilike'  : [[21, 22], [20, 23], [23,25.5]],
-                      'Bright_desilike_bao': [[19, 21]],
-                      'Grey_desilike_bao'  : [[21, 22], [20, 23], [23,25.5]],
-                      'Grey_MagMax': [[19, 22],
-                                      [19, 22], [19, 22], [19, 22]], 
+mag_max_eval_range = {'Bright_desilike': [[19, 20.42+0.2/2]],
+                      'Grey_desilike'  : [[20.42, 21.1+0.2/2], [20, 22.6+0.2/2], [23,25.06+0.2/2]],
+                      'Bright_desilike_bao': [[19, 20.42+0.2/2]],
+                      'Grey_desilike_bao'  : [[20.42, 21.1+0.2/2], [20, 22.6+0.2/2], [23,25.06+0.2/2]],
+                      'Grey_MagMax': [[19, 22], [19, 22], [19, 22], [19, 22]], 
                       'Dark_lbg_only'  : [[24.2, 26], [24.2, 26], [24.2, 26]],
-                       'Dark_lbg_only_bao'  : [[24.2, 26], [24.2, 26], [24.2, 26]],
-                     'Dark_qso_only'  : [[23, 25]],
-                     'Dark_qso_only_bao'  : [[23, 25]]}
+                      'Dark_lbg_only_bao'  : [[24.2, 26], [24.2, 26], [24.2, 26]],
+                      'Dark_qso_only'  : [[23, 25]],
+                      'Dark_qso_only_bao'  : [[23, 25]]}
 
 redshift_eval_range = {'Bright_desilike': [[0, 1.55]],
                       'Grey_desilike'  :  [[0, 1.55], [0, 1.55], [0, 1.55]],
@@ -176,10 +184,11 @@ multi_mag_bin_approach = {'Bright_desilike': [False],
                          'Dark_qso_only'  : [False],
                          'Dark_qso_only_bao'  : [False]}
 
-config_surveys = [config_survey_grey_magmax, config_survey_bright_desilike, config_survey_grey_desilike,config_survey_grey_desilike_bao, config_survey_bright_desilike_bao]
+#config_surveys = [config_survey_bright_desilike, config_survey_grey_desilike,config_survey_grey_desilike_bao, config_survey_bright_desilike_bao]
 #config_surveys = [config_survey_dark_qso_only, config_survey_dark_qso_only_bao]
+config_surveys = [config_survey_dark_lbg_only]
 
-which_param=['bao','rsd']
+which_param=['fnl','neutrinos']
 
 for i, config_survey in enumerate(config_surveys):
 
