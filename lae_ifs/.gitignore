@@ -1,0 +1,14 @@
+# MUSE data (public, 3 GB): see download_data.sh
+data/
+*.fits
+*.fits.gz
+*.tar.gz
+# intermediate results: see generate_line_detections.py
+outputs/*.npz
+outputs/*.ecsv
+# LaTeX build files
+docs/*.aux
+docs/*.log
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.out
