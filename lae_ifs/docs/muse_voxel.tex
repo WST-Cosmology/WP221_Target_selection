@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,booktabs,parskip,graphicx}
+\newcommand{\lya}{Ly$\alpha$}\newcommand{\OII}{[O\,\textsc{ii}]}\newcommand{\OIII}{[O\,\textsc{iii}]}
+\newcommand{\AAA}{\text{\AA}}
+\newcommand{\lyx}{_{\ell yx}}
+\title{\vspace{-1.5cm}From a MUSE data cube to \lya\ emitters}
+\author{}\date{\vspace{-1.2cm}Example: UDF-10 field, 31.7\,h of exposure}
+\begin{document}\maketitle
+
+\section{Vocabulary}
+\begin{center}\begin{tabular}{llll}\toprule
+Name & In Python & What it is & In UDF-10\\\midrule
+Voxel & \texttt{data[l,y,x]} & one number: flux at one position and wavelength & 383 million\\
+Spaxel & \texttt{data[:,y,x]} & one position on the sky: a whole spectrum & $322\times323$\\
+Layer & \texttt{data[l,:,:]} & one wavelength: an image & 3681\\\bottomrule
+\end{tabular}\end{center}
+The light of a faint galaxy is spread over several tens of voxels, by the image quality ($0.62''$, about 3 spaxels) and by the width of the line (typically 3 to 6 layers).
+
+\section{The voxel}
+The cube \texttt{DATA[l,y,x]} gives the flux density received from one patch of sky ($0.2''\times0.2''$) in one wavelength layer ($\Delta\lambda=1.25\,\AAA$):
+\begin{equation}
+d\lyx \simeq f_\lambda(\lambda_\ell,\alpha_x,\delta_y)\quad\text{in}\quad 10^{-20}\ \mathrm{erg\,s^{-1}\,cm^{-2}\,\AAA^{-1}}\ \text{per spaxel},\qquad \lambda_\ell = 4750 + 1.25\,\ell\ \AAA\ \text{(air)}.
+\end{equation}
+The flux $f_\lambda$ is the one blurred by the atmosphere and the instrument.
+
+\section{From photons to flux}
+In one exposure of duration $t$, the number of detected photons in a voxel follows a Poisson law, with contributions from the source and the sky:
+\begin{equation}
+N\lyx \sim \mathrm{Poisson}\left(\mu^{\rm src}\lyx+\mu^{\rm sky}\lyx\right),\qquad
+\mu^{\rm src}\lyx = f_\lambda\;\frac{\lambda}{hc}\;A\,\eta(\lambda)\,\Delta\lambda\;t ,
+\label{eq:poisson}
+\end{equation}
+where $A$ is the mirror area, $\eta$ the throughput (atmosphere, telescope and instrument) and $hc/\lambda$ the energy of one photon. Subtracting the sky and inverting Eq.~\eqref{eq:poisson} gives the flux. The cube is the average over the exposures $e$:
+\begin{equation}
+\boxed{\;d\lyx=\left\langle\frac{N\lyx^{(e)}-\hat\mu^{{\rm sky},(e)}\lyx}{A\,\eta(\lambda)\,\Delta\lambda\;t_e}\;\frac{hc}{\lambda}\right\rangle_{e}\;}
+\label{eq:data}
+\end{equation}
+This is a simplified view: the real pipeline also resamples the detector pixels onto the regular grid, which correlates neighbouring voxels, and rejects outliers such as cosmic rays.
+
+\section{Mean and variance}
+Over repeated observations, with $t$ now the total exposure time,
+\begin{equation}
+\langle d\lyx\rangle=f_\lambda ,\qquad
+\texttt{STAT}\lyx=\sigma^2\lyx\simeq\left(\frac{hc/\lambda}{A\,\eta\,\Delta\lambda\;t}\right)^{2}\left(\mu^{\rm src}+\mu^{\rm sky}\right)\;\propto\;\frac1t .
+\label{eq:var}
+\end{equation}
+The mean does not depend on the exposure time; only the variance does. Single values can be negative. Readout noise is neglected here.
+
+\textbf{Orders of magnitude} at $7000\,\AAA$, for $t=31.7$\,h, $A\simeq50\,\mathrm{m^2}$, and assuming $\eta=0.3$ and a sky of $21\ \mathrm{mag\,arcsec^{-2}}$:
+\begin{center}
+\begin{tabular}{lcc}\toprule
+In one voxel & Cube units & Detected photons\\\midrule
+$d=1$ & 1 & $\sim75$\\
+Sky (already subtracted) & $\sim35$ & $\sim2700$\\
+Poisson noise of the sky & $\sim0.7$ & $\sim52$\\\midrule
+$\sqrt{\texttt{STAT}}$ read in the cube & 0.59 & \\\bottomrule
+\end{tabular}
+\end{center}
+The sky dominates the noise of faint sources.
+
+\section{Flux of a line}
+Summing over the voxels of the line, after subtracting the continuum, and multiplying by the layer width:
+\begin{equation}
+F=\Delta\lambda\sum_{\ell,y,x} d\lyx ,\qquad
+\sigma_F^2\simeq\Delta\lambda^2\sum_{\ell,y,x}\sigma^2\lyx ,
+\end{equation}
+in $10^{-20}\ \mathrm{erg\,s^{-1}\,cm^{-2}}$. The expression for $\sigma_F^2$ holds because, in this cube, \texttt{STAT} matches the noise measured after summing many voxels (ratio of 0.99 after the filter of the line search).
+
+\section{Simulating a WST exposure}
+With the same throughput, sky and image quality, only the mirror size changes:
+\begin{equation}
+T_{\rm eq}=T_{\rm WST}\left(\frac{D_{\rm WST}}{D_{\rm VLT}}\right)^{2},\qquad R=\frac{T_{\rm deep}}{T_{\rm eq}} .
+\end{equation}
+From Eq.~\eqref{eq:var}, the variance must go from $\sigma^2$ to $R\,\sigma^2$, with the same mean. With thousands of sky photons per voxel the Poisson law is almost Gaussian, so
+\begin{equation}
+d'\lyx=d\lyx+n\lyx,\qquad n\lyx\sim\mathcal N\!\left(0,\;(R-1)\,f^2(\lambda)\,\sigma^2\lyx\right),
+\end{equation}
+where $f\simeq1$ is the ratio of the measured noise to \texttt{STAT} after the filter. For $T_{\rm WST}=15$\,min, $D_{\rm WST}=12$\,m and $D_{\rm VLT}=8.2$\,m, $R=59$: the noise is 7.7 times higher.
+\section{Detecting a line}
+\textbf{Continuum.} In each spaxel, a running median along the wavelength (about 220\,\AA\ wide) is subtracted. Narrow lines remain.
+
+\textbf{Matched filter: the idea.} A faint line is invisible in any single voxel, so we add the voxels where its light should be, with more weight where it should be brightest. Example in one dimension, with a noise $\sigma=1$ in each voxel:
+\begin{center}\begin{tabular}{lccccc}\toprule
+Voxel & 1 & 2 & 3 & 4 & 5\\\midrule
+Signal $d_i$ & 1 & 2 & 3 & 2 & 1\\
+Weight $G_i$ & 1 & 2 & 3 & 2 & 1\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item brightest voxel only: $\mathrm{S/N}=3$;
+\item simple sum: $\mathrm{S/N}=9/\sqrt5=4.0$;
+\item sum weighted by the expected shape: $\mathrm{S/N}=\sum G_id_i\big/\sqrt{\sum G_i^2}=19/\sqrt{19}=4.4$.
+\end{itemize}
+The last one is the matched filter: for independent noise, it is the linear combination with the highest S/N. In the cube, the noise varies and the template $G$ is placed on every voxel in turn:
+\begin{equation}
+\mathrm{S/N}=\frac{1}{f(\lambda)}\;\frac{\sum_i G_i\,d_i/\sigma_i^2}{\sqrt{\sum_i G_i^2/\sigma_i^2}} ,
+\label{eq:sn}
+\end{equation}
+where $i$ runs over the neighbouring voxels, and $f(\lambda)$ is the scatter measured in each layer, so that empty sky has a scatter of 1. Compared with the brightest voxel alone, the gain is a factor of about 6 near 6900\,\AA, for a source with the shape of the template.
+
+\textbf{The template: a 3D Gaussian.} The light of a faint LAE is spread in $x$ and $y$ by the atmosphere and the telescope, and in $\lambda$ by the gas motions and the instrument:
+\begin{equation}
+G\propto\exp\left[-\frac12\left(\frac{(x-x_0)^2}{\sigma_{xy}^2}+\frac{(y-y_0)^2}{\sigma_{xy}^2}+\frac{(\lambda-\lambda_0)^2}{\sigma_\lambda^2}\right)\right]=g(x)\,g(y)\,g(\lambda).
+\label{eq:G}
+\end{equation}
+The axes have different units, but each one is divided by its own width, so the exponent has no unit and arcseconds are never mixed with \AA.
+\begin{center}\begin{tabular}{lccc}\toprule
+Axis & FWHM & In array steps & $\sigma=\mathrm{FWHM}/2.355$\\\midrule
+$x$, $y$ (angular offsets on the sky) & $0.75''$ & 3.75 spaxels & 1.6 spaxels\\
+$\lambda$ (at 6900\,\AA) & 300\,km/s $=6.9$\,\AA & 5.5 layers & 2.3 layers\\\bottomrule
+\end{tabular}\end{center}
+The width in km/s is converted to \AA\ at each wavelength, $\delta\lambda=\lambda\,\delta v/c$, so no redshift is needed.
+
+The Gaussian is chosen because it is simple, and fast: being a product, it is applied along one axis at a time. It does not need to be exact. If the source is a Gaussian of width $\sigma_1$ and the template has a width $\sigma_2$, the fraction of the S/N kept, per axis, is
+\begin{equation}
+\sqrt{\frac{2\,\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2}} ,
+\end{equation}
+i.e.\ a loss of 4\% for a width wrong by a factor of 1.5, and 11\% for a factor of 2.
+
+\emph{Approximations.} The product in Eq.~\eqref{eq:G} assumes that the line has the same wavelength everywhere in the source; a rotating galaxy would give a tilted blob. The real image blur has wider wings, and the \lya\ line is asymmetric. Above all, \lya\ haloes are more extended than the template, so part of their light is missed. The two widths are reasonable values, but were not optimised.
+
+\textbf{Detection.} A detection is a voxel which
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item is a local maximum of S/N (in $5\times5$ spaxels and 7 layers);
+\item has $\mathrm{S/N}>6$;
+\item is outside the field edges and the 2\% brightest spaxels, where the continuum subtraction leaves residuals.
+\end{enumerate}
+The same search on the sign-inverted cube, which contains no real emission line, counts the false detections. This sets the threshold: above 6, there are 0 to 0.2 per field in the simulated WST cubes.
+
+\section{Is it a known LAE? Matching with the catalogue}
+A detection only says: ``there is a line at this position and wavelength''. It is counted as a LAE if a \lya\ line of the published catalogue (Bacon et al.\ 2023) lies within $0.8''$ and
+\begin{equation}
+|\Delta v| = c\,\frac{|\lambda_{\rm det}-\lambda_{\rm cat}|}{\lambda_{\rm cat}}<500\ \mathrm{km/s}.
+\end{equation}
+This is a difference in wavelength (11.6\,\AA\ at 6933\,\AA), written as a velocity: no redshift is needed. If both are the same line, it is also a redshift difference, because the rest wavelength cancels:
+\begin{equation}
+\frac{\Delta\lambda}{\lambda}=\frac{\Delta z}{1+z}\quad\Rightarrow\quad 500\ \mathrm{km/s}\ \leftrightarrow\ \Delta z\simeq0.01\ \text{at}\ z=4.7 .
+\end{equation}
+\textbf{Important:} the information that the line is \lya\ comes here from the catalogue. This step measures how many known LAEs are \emph{detected}, not how many could be identified from the data alone.
+
+\section{Getting the redshift without a catalogue}
+\textbf{1. Validate the source.} Besides S/N: reject residuals of sky lines, check that the line is not narrower than the instrumental resolution, and that it appears in two independent halves of the exposures.
+
+\textbf{2. Identify the line.} One wavelength allows several redshifts, e.g.\ for 6933\,\AA: \lya\ at $z=4.70$, \OII\ at $z=0.86$, \OIII\ at $z=0.38$ or H$\alpha$ at $z=0.06$.
+\begin{center}\begin{tabular}{ll}\toprule
+Observation & Points to\\\midrule
+Other lines at the same redshift & \OIII\ + H$\beta$, or H$\alpha$\\
+Two peaks separated by $2.8\,(1+z)$\,\AA & \OII\\
+Single line with a red wing & \lya\\
+No continuum on the blue side, or very high equivalent width & \lya\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{3. Compute the redshift.} MUSE wavelengths are in air and must be converted to vacuum (a shift of 83\,km/s):
+\begin{equation}
+1+z_{\rm Ly\alpha}=\frac{\lambda^{\rm vac}_{\rm obs}}{1215.67\,\text{\AA}},\qquad
+z_{\rm sys}\simeq z_{\rm Ly\alpha}-(1+z_{\rm Ly\alpha})\,\frac{\Delta v_{\rm Ly\alpha}}{c} .
+\end{equation}
+\lya\ is shifted to the red of the galaxy, by a median $\Delta v_{\rm Ly\alpha}\simeq240$\,km/s in this catalogue. On simulated lines, the measurement error is only 15 to 40\,km/s.
+
+\textbf{Status.} Only the line shape has been tested, on simulated lines: at S/N between 6 and 7, 29\% of \lya\ lines are taken for \OII, and 24\% of \OII\ lines for \lya. A full blind identification of the real detections remains to be done.
+
+\section{Results for WST}
+LAEs detected in UDF-10 (341 catalogue LAEs in 1.13\,arcmin$^2$; mean of 5 noise realisations):
+\begin{center}\begin{tabular}{lccc}\toprule
+WST exposure & 15 min & 1 h & 4 h\\\midrule
+LAEs detected & 10.8 & 39 & 106\\
+Median \lya\ flux [$10^{-18}$\,erg\,s$^{-1}$\,cm$^{-2}$] & 13.5 & 6.5 & 3.2\\
+False detections in the inverted cube & 0 & 0.2 & 0.2\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Density against magnitude} (Fig.~\ref{fig:density}), for the 1291 LAEs at $2.9<z<6.7$ of the full catalogue (8.95\,arcmin$^2$):
+\begin{equation}
+n(<m_{\max})=\frac{1}{\Omega}\sum_{m_i<m_{\max}} C(F_i,\,T_{\rm WST}) ,
+\end{equation}
+where $C$ is the fraction of lines of flux $F$ detected, measured on simulated lines and calibrated on UDF-10. Two AB magnitudes are used:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \emph{continuum}: the starlight redward of \lya, in the HST filters F775W ($z<4.6$) or F850LP ($z>4.6$);
+\item \emph{line}: the \lya\ flux spread over a filter of width $\Delta\lambda_{\rm f}=100$\,\AA,
+\begin{equation}
+m_{\rm Ly\alpha}=-2.5\log_{10}\left(\frac{F\,\lambda_{\rm obs}^2}{c\,\Delta\lambda_{\rm f}}\right)-48.6 .
+\end{equation}
+\end{itemize}
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{../outputs/lae_density_mmax.pdf}
+\caption{Cumulative density of LAEs in the MUSE catalogue, and of those detected by the WST IFS. The dashed lines are the LBG target densities of the WST target-selection paper. The bands are Poisson errors only.}\label{fig:density}\end{figure}
+
+\textbf{Limits.} WST is treated as a larger MUSE, with the same throughput, sky and image quality. The fields are small and cosmic variance is not included. The 15\,min curve is the most uncertain, as it depends on how extended the bright LAEs are. MUSE cannot test \lya\ below $z\simeq2.9$.
+\end{document}

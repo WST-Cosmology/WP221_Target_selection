@@ -1,0 +1,15 @@
+# MUSE data (public, 3 GB): see download_data.sh
+data/
+# never commit cubes or archives, wherever they are
+*.fits
+*.fits.gz
+*.tar.gz
+# intermediate products, recomputed by run_all.sh
+outputs/*.npz
+# LaTeX build files
+docs/*.aux
+docs/*.log
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.out
+docs/*.synctex.gz
