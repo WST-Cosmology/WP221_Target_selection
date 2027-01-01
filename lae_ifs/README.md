@@ -1,67 +1,83 @@
-# Lyman-alpha emitters with the WST integral field spectrograph
+# Lyman-alpha emitters (LAE) with the WST IFS
 
-How many Lyα emitters (LAEs) would the WST IFS detect blindly, as a function of the exposure time? We take a deep public MUSE cube, search it for emission lines, degrade it to the depth of a WST exposure, and repeat the search.
+How many LAEs would the WST integral field spectrograph detect blindly, as a function of exposure time? We take a deep public MUSE cube, degrade it to a WST exposure, and search it for emission lines.
 
-**Status: exploratory work, not part of the paper.** The line identification (and so the redshift success rate) of the real detections is not done yet: see [Limits](#limits-and-next-steps).
+**Exploratory work, not part of the paper.**
 
-## Method
+```
+MUSE cube ──> degrade to WST ──> line search ──> compare with the MUSE catalogue (truth)
+(muse_cube)     (muse_cube)     (line_search)          (lae_catalog)
+```
 
-1. **Data**: MUSE UDF-10 field (31.7 h, 1 arcmin²) and the MUSE HUDF DR2 catalogue.
-2. **Degrade** the cube to an equivalent WST exposure, *T*<sub>MUSE</sub> = *T*<sub>WST</sub> (12 m / 8.2 m)², by adding Gaussian noise.
-3. **Blind line search**: running-median continuum subtraction, 3D Gaussian matched filter (0.75″, 300 km/s), peaks with S/N > 6. The sign-inverted cube counts the false detections. Same principle as LSDCat (Herenz & Wisotzki 2017), but an independent implementation.
-4. **Match** the detections with the catalogue LAEs (0.8″, 500 km/s).
-5. **Inject** simulated Lyα and [OII] lines to measure the completeness against flux, the redshift precision and the Lyα/[OII] confusion.
+## Where to start
 
-The equations are in [`docs/muse_voxel.pdf`](docs/muse_voxel.pdf), and a step-by-step tutorial in [`notebooks/handling_muse_data.ipynb`](notebooks/handling_muse_data.ipynb).
+Read the notebooks in order:
 
-## Results
-
-UDF-10, 341 catalogue LAEs in 1.13 arcmin², S/N > 6, mean of 5 noise realisations:
-
-| WST exposure | LAEs detected | Relative to the deep search (181 LAEs) | False detections (inverted cube) |
-|---|---|---|---|
-| 15 min | 10.8 | 6% | 0 |
-| 1 h | 39 | 22% | 0.2 |
-| 4 h | 106 | 58% | 0.2 |
-
-At full depth, the search recovers 181 of the 341 catalogue LAEs, and 100 of the 104 brighter than 2×10⁻¹⁸ erg/s/cm².
-
-![Cumulative density of LAEs](outputs/lae_density_mmax.png)
-
-## Contents
-
-| File | Role |
+| Notebook | Question |
 |---|---|
-| `download_data.sh` | Downloads the MUSE data (3.1 GB) |
-| `run_all.sh` | Recomputes all the results |
-| `scripts/blind_search.py` | Degradation and blind line search (`deep`, or WST hours and seed) |
-| `scripts/analyse.py` | Catalogue, mask and matching functions; purity and completeness |
-| `scripts/summary.py` | LAEs recovered per exposure, averaged over the seeds |
-| `scripts/deep_recovery.py` | LAEs missed at full depth; recovery relative to the deep search |
-| `scripts/mask_test.py` | Effect of the mask of the brightest spaxels |
-| `scripts/inject.py`, `inject_summary.py` | Simulated lines and their summary |
-| `scripts/plot_summary.py` | Figure `lae_summary`: completeness and line identification |
-| `scripts/density_mmax.py` | Figure `lae_density_mmax`: density against magnitude, with the LBG densities of [`../target_selection/`](../target_selection) |
+| [`1.muse_data_cube`](notebooks/1.muse_data_cube.ipynb) | What is in a MUSE cube? |
+| [`2.line_search`](notebooks/2.line_search.ipynb) | How do we find emission lines blindly? |
+| [`3.degradation_and_line_search`](notebooks/3.degradation_and_line_search.ipynb) | What do we detect with a WST exposure: LAEs or contaminants? |
+| [`4.lae_detections_wst`](notebooks/4.lae_detections_wst.ipynb) | How many LAEs and contaminants in 15 min, 1 h and 4 h, on average? |
+| [`5.lae_density_mmax`](notebooks/5.lae_density_mmax.ipynb) | What is the density of LAEs against maximum magnitude? |
+
+Notebooks 1 to 3 only need the MUSE data, and load a part of the cube. Notebooks 4 and 5 read the results of `generate_line_detections.py`.
+
+The equations are in [`docs/muse_voxel.pdf`](docs/muse_voxel.pdf).
+
+## Code
+
+| File | Contents |
+|---|---|
+| `muse_cube.py` | load the cube, degrade it to a WST exposure, subtract the continuum |
+| `line_search.py` | matched filter (3D Gaussian), noise, peaks of S/N |
+| `lae_catalog.py` | MUSE catalogue of LAEs, mask, comparison with the detections |
+| `simulated_lines.py` | simulated Lya and [OII] lines: completeness, redshift precision, confusion |
+| `generate_line_detections.py` | runs everything and saves the results in `outputs/` |
 
 ## Running
 
-Python 3 with `numpy`, `scipy`, `astropy` and `matplotlib`; about 6 GB of memory.
+Needs `numpy`, `scipy`, `astropy`, `matplotlib`, and 6 GB of memory.
 
 ```bash
-cd lae_ifs
-./download_data.sh          # MUSE data, in lae_ifs/data (ignored by git)
-./run_all.sh                # about 15 min ; or: PYTHON=/path/to/python ./run_all.sh
+./download_data.sh                          # MUSE data, 3.1 GB, in data/
+python generate_line_detections.py          # 15 min, only for notebooks 4 and 5
 ```
 
-To keep the data elsewhere, set `MUSE_UDF_DATA=/path/to/folder` before both commands and before starting Jupyter. **The MUSE data and the intermediate `outputs/*.npz` files are not in the repository.** The notebook only needs the data and `python scripts/blind_search.py deep`.
+The MUSE data and the intermediate results are not in the repository (see `.gitignore`). To keep the data elsewhere: `export MUSE_UDF_DATA=/path/to/data`.
 
-## Limits and next steps
+## Results
 
-- WST is treated as a larger MUSE: same throughput, sky, sampling and image quality (0.62″).
-- The detections are identified as Lyα with the catalogue. Next step: a blind classifier (line shape, other lines, continuum), to get the fraction of correct redshifts.
-- The profile of the simulated Lyα haloes is approximate; the 15 min completeness is the most uncertain.
-- The fields are small (1 and 9 arcmin²) and cosmic variance is not included. Lyα at z < 2.9 is not covered by MUSE.
+UDF-10 field (1.13 arcmin²), S/N > 6, mean of 5 noise realisations:
 
-## Data reference
+| WST exposure | 15 min | 1 h | 4 h | full MUSE depth |
+|---|---|---|---|---|
+| LAEs detected, out of 341 in the MUSE catalogue | 10.8 (3%) | 39 (11%) | 106 (31%) | 181 (53%) |
 
-MUSE data: Bacon et al. 2023, A&A 670, A4 ([arXiv:2211.08493](https://arxiv.org/abs/2211.08493)), from [AMUSED](https://amused.univ-lyon1.fr/project/UDF/). Please cite it if you use these results.
+The MUSE catalogue is the truth. The LAEs missed at full depth are faint: 100 of the 104 LAEs above 2e-18 erg/s/cm² are detected.
+
+What the detections are (2% brightest spaxels masked, before any classification of the lines):
+
+| WST exposure | 15 min | 1 h | 4 h |
+|---|---|---|---|
+| All detections | 18.8 | 62.6 | 166 |
+| LAE | 12.0 | 41.6 | 114.2 |
+| [OII] | 2.2 | 7.0 | 20.2 |
+| Other galaxy lines | 4.6 | 12.8 | 26.2 |
+| Unknown (noise, residuals) | 0 | 1.2 | 5.4 |
+| Purity | 64% | 66% | 69% |
+
+The contaminants are lines of bright galaxies, not noise: with 4% of the spaxels masked, the purity is 90 to 100%, for 3 to 10% fewer LAEs.
+
+![Density of LAEs](outputs/lae_density_mmax.png)
+
+## Limits
+
+- WST is a larger MUSE here: same throughput, sky and image quality.
+- The MUSE catalogue tells us which lines are Lya. Next step: identify the lines without it, from the cube and the imaging only.
+- The halo of the simulated LAEs is approximate: the 15 min density is the most uncertain.
+- Small fields (1 and 9 arcmin²), no cosmic variance, and no Lya at z < 2.9 in MUSE.
+
+## Reference
+
+MUSE data: Bacon et al. 2023, A&A 670, A4 ([arXiv:2211.08493](https://arxiv.org/abs/2211.08493)), from [AMUSED](https://amused.univ-lyon1.fr/project/UDF/).
